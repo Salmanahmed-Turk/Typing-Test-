@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typing Speed Test | Salman</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f0f4ff;
+        color: #222;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 50px auto;
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      }
+
+      .title {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .title h1 {
+        font-size: 42px;
+        margin-bottom: 5px;
+        background: linear-gradient(45deg, #0052d4, #4364f7, #6fb1fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .title p {
+        color: #555;
+        font-size: 18px;
+      }
+
+      .paragraph-box {
+        background: #eef3ff;
+        padding: 25px;
+        border-radius: 12px;
+        font-size: 20px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        border-left: 5px solid #0052d4;
+        min-height: 160px;
+      }
+
+      .correct {
+        color: #008000;
+      }
+
+      .incorrect {
+        color: #ff3b3b;
+        background: #ffd5d5;
+      }
+
+      #input-box {
+        width: 100%;
+        padding: 15px;
+        font-size: 20px;
+        border: 2px solid #0052d4;
+        border-radius: 8px;
+        outline: none;
+        margin-top: 10px;
+      }
+
+      #input-box:disabled {
+        background: #e6e6e6;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        padding: 15px;
+        background: #eef3ff;
+        border-radius: 12px;
+        border-left: 5px solid #0052d4;
+      }
+
+      .stats div {
+        font-size: 18px;
+      }
+
+      .stats span {
+        font-weight: bold;
+        font-size: 22px;
+      }
+
+      .buttons {
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      button {
+        padding: 12px 25px;
+        margin: 5px;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      #start-btn {
+        background: #0052d4;
+        color: white;
+      }
+
+      #restart-btn {
+        background: #e63946;
+        color: white;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 20px;
+        }
+        .stats {
+          flex-direction: column;
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="title">
+        <h1>Typing Speed Test</h1>
+        <p>Improve your speed, accuracy, and confidence.</p>
+      </div>
+
+      <div id="paragraph" class="paragraph-box"></div>
+
+      <textarea
+        id="input-box"
+        placeholder="Start typing here..."
+        disabled
+      ></textarea>
+
+      <div class="stats">
+        <div>Time: <span id="time">60</span>s</div>
+        <div>WPM: <span id="wpm">0</span></div>
+        <div>Accuracy: <span id="accuracy">0%</span></div>
+        <div>Mistakes: <span id="mistakes">0</span></div>
+      </div>
+
+      <div class="buttons">
+        <button id="start-btn">Start Test</button>
+        <button id="restart-btn">Restart</button>
+      </div>
+    </div>
+
+    <script>
+      window.onload = function () {
+        const paragraphs = [
+          "Consistency is the key to mastering any skill. Whether it is programming, fitness, or personal development, daily habits shape long term success.",
+          "Success does not come from what you do occasionally, but from what you do repeatedly with discipline and passion.",
+          "Technology is evolving faster than ever. Staying updated, practicing regularly, and building projects are essential for every software engineering student.",
+          "Great programmers are not born talented. They learn, make mistakes, fix them, and grow. Improvement is always a journey, not a destination.",
+          "Hard work, focus, and patience are the three powerful weapons that can change your entire career and your future.",
+        ];
+
+        let currentParagraph = "";
+        let timeLeft = 60;
+        let timer = null;
+        let mistakes = 0;
+        let isTyping = false;
+
+        const paragraph = document.getElementById("paragraph");
+        const inputBox = document.getElementById("input-box");
+        const timeText = document.getElementById("time");
+        const wpmText = document.getElementById("wpm");
+        const accuracyText = document.getElementById("accuracy");
+        const mistakeText = document.getElementById("mistakes");
+
+        function loadParagraph() {
+          const text =
+            paragraphs[Math.floor(Math.random() * paragraphs.length)];
+          currentParagraph = text;
+          paragraph.innerHTML = "";
+          text.split("").forEach((char) => {
+            paragraph.innerHTML += `<span>${char}</span>`;
+          });
+        }
+
+        loadParagraph();
+
+        inputBox.addEventListener("input", () => {
+          let chars = paragraph.querySelectorAll("span");
+          let typed = inputBox.value.split("");
+
+          if (!isTyping) {
+            timer = setInterval(updateTimer, 1000);
+            isTyping = true;
+          }
+
+          chars.forEach((char, index) => {
+            let typedChar = typed[index];
+            if (typedChar == null) {
+              char.classList.remove("correct", "incorrect");
+            } else if (typedChar === char.innerText) {
+              char.classList.add("correct");
+              char.classList.remove("incorrect");
+            } else {
+              if (!char.classList.contains("incorrect")) mistakes++;
+              char.classList.add("incorrect");
+              char.classList.remove("correct");
+            }
+          });
+
+          mistakeText.innerText = mistakes;
+
+          let correctChars = paragraph.querySelectorAll(".correct").length;
+          let accuracy = Math.round((correctChars / typed.length) * 100) || 0;
+          accuracyText.innerText = accuracy + "%";
+
+          let wpm =
+            Math.round(
+              (typed.length - mistakes) / 5 / ((60 - timeLeft) / 60)
+            ) || 0;
+          if (wpm < 0) wpm = 0;
+          wpmText.innerText = wpm;
+        });
+
+        function updateTimer() {
+          if (timeLeft > 0) {
+            timeLeft--;
+            timeText.innerText = timeLeft;
+          } else {
+            clearInterval(timer);
+            inputBox.disabled = true;
+          }
+        }
+
+        document.getElementById("start-btn").onclick = () => {
+          inputBox.disabled = false;
+          inputBox.focus();
+        };
+
+        document.getElementById("restart-btn").onclick = () => {
+          location.reload();
+        };
+      };
+    </script>
+  </body>
+</html>
